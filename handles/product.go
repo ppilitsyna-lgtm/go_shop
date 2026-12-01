@@ -11,23 +11,17 @@ const productSelect = `select p.id, p.name, p.description, p.price, p.image,
 	coalesce(p.category_id, 0), coalesce(c.name, '')
 	from products p left join categories c on c.id = p.category_id `
 
-//если у товара нет категории, возвращается 0; если нет названия категории, возвращается пустая строка
-//получаем данные из products, присоединяем таблицу категорий, связываем товары и категории по их ID
-
-// контекст запроса, ID категории чтоб отфильтровать, ф-я возвращает список товаров или ошибку
 func (h *Handler) products(ctx context.Context, cat int) ([]domain.Product, error) {
 	rows, err := h.repo.Db.QueryContext(ctx,
 		productSelect+"where $1 = 0 or p.category_id = $1 order by p.id desc", cat)
 	if err != nil {
 		return nil, err
 	}
-	//если категория 0 - показываем все, иначе только категорию товаров, сортировка сначала новые товары
 	defer rows.Close()
 	var list []domain.Product
 	for rows.Next() {
 		var p domain.Product
 		err = rows.Scan(&p.Id, &p.Name, &p.Description, &p.Price, &p.Image, &p.CategoryId, &p.CategoryName)
-		//для каждой строки создается p куда записываются товары, Scan переносит значения из столбцов БД в поля структуры продукт
 		if err != nil {
 			return nil, err
 		}
@@ -39,8 +33,6 @@ func (h *Handler) products(ctx context.Context, cat int) ([]domain.Product, erro
 func (h *Handler) ProductList(w http.ResponseWriter, r *http.Request) {
 	h.productPage(w, r, domain.Product{})
 }
-
-//вызывает ф-ю  отображения страницы товара
 
 func (h *Handler) ProductGet(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.Atoi(r.PathValue("id"))
@@ -117,4 +109,20 @@ func productFromForm(r *http.Request) domain.Product {
 		Image:       r.FormValue("image"),
 		CategoryId:  cat,
 	}
+}
+
+func (h *Handler) ProductDetail(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		http.NotFound(w, r)
+		return
+	}
+	var product domain.Product
+	err = h.repo.Db.QueryRowContext(r.Context(), productSelect+"where p.id = $1", id).
+		Scan(&product.Id, &product.Name, &product.Description, &product.Price, &product.Image, &product.CategoryId, &product.CategoryName)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	h.render(w, r, "product.html", map[string]any{"Product": product})
 }

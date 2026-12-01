@@ -6,22 +6,22 @@ import (
 	"strings"
 )
 
-func (m *Middle) Auth(acc string, next http.Handler) http.Handler { //необходимый ур-нь доступа, обработчик, который выполнится если доступ разрешен
-	accessNum := access(acc) //ф-я преобразовывает название роли в число
+func (m *Middle) Auth(acc string, next http.Handler) http.Handler {
+	accessNum := access(acc)
 	if accessNum == 1000 {
 		panic("неизвестный уровень доступа: " + acc)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if accessNum >= 100 { //проверка авторизации не выполняется(главная,вход,регистрация)
+		if accessNum >= 100 {
 			next.ServeHTTP(w, r)
 			return
 		}
-		usr, err := m.secret.Parse(secret.Token(r)) //если страница с авторизацией, получаем данные пользователя из токена
+		usr, err := m.secret.Parse(secret.Token(r))
 		if err != nil {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
-		if access(usr.Role) <= accessNum { //если значение роли пользователя <= ур-ню доступа страницы, доступ разрешен
+		if access(usr.Role) <= accessNum {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -32,13 +32,13 @@ func (m *Middle) Auth(acc string, next http.Handler) http.Handler { //необх
 
 func access(name string) int {
 	accessNum := 1000
-	switch strings.ToLower(name) { //все буквы в нижний регистр
+	switch strings.ToLower(name) {
 	case "*", "all", "full":
-		accessNum = 100 //страница доступна всем
+		accessNum = 100
 	case "user", "users", "client":
-		accessNum = 10 //страница доступна обычному пользователю
+		accessNum = 10
 	case "admin", "admins", "root":
-		accessNum = 1 //страница доступна только админу
+		accessNum = 1
 	}
 	return accessNum
 }

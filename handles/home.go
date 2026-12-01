@@ -2,7 +2,7 @@ package handles
 
 import (
 	"net/http"
-	"strconv" //преобразование строк в числа и обратно
+	"strconv"
 )
 
 func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
@@ -20,6 +20,5 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 	h.render(w, r, "home.html", map[string]any{
 		"Products":   products,
 		"Categories": categories,
-		//функция отображения страницы, название html, набор данных
 	})
 }

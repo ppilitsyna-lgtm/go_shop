@@ -66,10 +66,46 @@ func (h *Handler) CartRemove(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CartCheckout(w http.ResponseWriter, r *http.Request) {
 	usr := h.user(r)
-	_, err := h.repo.Db.ExecContext(r.Context(), "delete from cart where user_id = $1", usr.Id)
+	tx, err := h.repo.Db.BeginTx(r.Context(), nil)
 	if err != nil {
 		h.fail(w, err)
 		return
 	}
-	http.Redirect(w, r, "/cart?done=1", http.StatusSeeOther)
+	defer tx.Rollback()
+
+	var total, itemCount int
+	err = tx.QueryRowContext(r.Context(), `select count(*), coalesce(sum(p.price * c.qty), 0)
+		from cart c join products p on p.id = c.product_id where c.user_id = $1`, usr.Id).Scan(&itemCount, &total)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	if itemCount == 0 {
+		http.Redirect(w, r, "/cart", http.StatusSeeOther)
+		return
+	}
+	var orderID int
+	err = tx.QueryRowContext(r.Context(), `insert into orders (user_id, status, total)
+		values ($1, 'Создан', $2) returning id`, usr.Id, total).Scan(&orderID)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+
+	_, err = tx.ExecContext(r.Context(), `insert into order_items (order_id, product_id, product_name, price, qty, image)
+		select $1, p.id, p.name, p.price, c.qty, p.image
+		from cart c join products p on p.id = c.product_id where c.user_id = $2`, orderID, usr.Id)
+	if err != nil {
+		h.fail(w, err)
+		return
+	}
+	if _, err = tx.ExecContext(r.Context(), "delete from cart where user_id = $1", usr.Id); err != nil {
+		h.fail(w, err)
+		return
+	}
+	if err = tx.Commit(); err != nil {
+		h.fail(w, err)
+		return
+	}
+	http.Redirect(w, r, "/orders?created=1", http.StatusSeeOther)
 }

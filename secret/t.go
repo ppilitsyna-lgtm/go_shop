@@ -9,23 +9,23 @@ import (
 	"sync"
 )
 
-type Secret struct { //структура отвечающая за
-	mu     sync.Mutex             //механизм блокировки данных
-	tokens map[string]domain.User //карта, где хранятся токены и соответствующие им пользователи
+type Secret struct {
+	mu     sync.Mutex
+	tokens map[string]domain.User
 }
 
-func New() *Secret { //создается хранилище токенов
+func New() *Secret {
 	return &Secret{tokens: map[string]domain.User{}}
 }
 
 func (s *Secret) Issue(usr *domain.User) (string, error) {
 	b := make([]byte, 16)
-	if _, err := rand.Read(b); err != nil { //массив заполняется случайными данными
+	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	token := hex.EncodeToString(b) //преобразует массив байтов в строку
+	token := hex.EncodeToString(b)
 	s.mu.Lock()
-	s.tokens[token] = domain.User{Id: usr.Id, Login: usr.Login, Role: usr.Role} //сохранение пользователя
+	s.tokens[token] = domain.User{Id: usr.Id, Login: usr.Login, Role: usr.Role}
 	s.mu.Unlock()
 	return token, nil
 }
@@ -33,7 +33,7 @@ func (s *Secret) Issue(usr *domain.User) (string, error) {
 func (s *Secret) Parse(token string) (domain.User, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	usr, ok := s.tokens[token] //поиск токена
+	usr, ok := s.tokens[token]
 	if !ok {
 		return domain.User{}, errors.New("токен не найден")
 	}
@@ -46,7 +46,7 @@ func (s *Secret) Delete(token string) {
 	s.mu.Unlock()
 }
 
-func Token(r *http.Request) string { //получает токен из HTTP-запроса
+func Token(r *http.Request) string {
 	if t := r.Header.Get("Authorization"); t != "" {
 		return t
 	}

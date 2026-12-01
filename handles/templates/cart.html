@@ -9,18 +9,14 @@
     </head>
 
     <body>
-        <div class="ball_1"></div>
-        <div class="ball_2"></div>
+        <div class="ball ball_1"></div>
+        <div class="ball ball_2"></div>
 
         <nav class="glass">
             <a class="logo" href="/">Thread & Brush</a>
-
-            {{if eq .User.Role "admin"}}
-                <a href="/admin/products">Товары</a>
-                <a href="/admin/categories">Категории</a>
-            {{end}}
-
+            <a href="/">Каталог</a>
             <a href="/cart">Корзина</a>
+            <a href="/orders">Мои заказы</a>
             <span>{{.User.Login}}</span>
             <a href="/logout">Выйти</a>
         </nav>
@@ -34,7 +30,7 @@
 
             {{if .Items}}
                 <div class="box wide glass">
-                    <table class="glass">
+                    <table>
                     <tr>
                         <th>Товар</th>
                         <th>Цена</th>
