@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Заказы — Thread & Brush</title>
+</head>
+
+<body>
+    <div class="ball ball_1"></div>
+    <div class="ball ball_2"></div>
+
+    <nav class="glass">
+        <a class="logo" href="/">Thread & Brush</a>
+        <a href="/admin/products">Товары</a>
+        <a href="/admin/categories">Категории</a>
+        <a href="/admin/orders">Заказы</a>
+        <span>{{.User.Login}}</span>
+        <a href="/logout">Выйти</a>
+    </nav>
+
+    <main>
+        <h1>Заказы покупателей</h1>
+        {{range .Orders}}
+        <section class="order-card glass">
+            <div class="order-heading">
+                <div>
+                    <h2>Заказ №{{.Id}}</h2>
+                    <div class="muted">Покупатель: {{.Login}} · {{.CreatedAt.Format "02.01.2006, 15:04"}}</div>
+                </div><span class="status-pill">{{.Status}}</span>
+            </div>
+
+            <div class="order-items">{{range .Items}}<div class="order-item">{{if .Image}}<img src="{{.Image}}"
+                        alt="{{.Name}}">{{end}}<div class="order-item-name">{{.Name}} × {{.Quantity}}</div>
+                    <strong>{{.Sum}} ₽</strong></div>{{end}}</div>
+            <div class="order-total">Итого: {{.Total}} ₽</div>
+
+            <form class="status-form" method="post" action="/admin/orders/status/{{.Id}}">
+                <label>Изменить статус
+                    <select name="status">
+                        <option {{if eq .Status "Создан" }}selected{{end}}>Создан</option>
+                        <option {{if eq .Status "Принят в работу" }}selected{{end}}>Принят в работу</option>
+                        <option {{if eq .Status "Изготавливается" }}selected{{end}}>Изготавливается</option>
+                        <option {{if eq .Status "Готов к отправке" }}selected{{end}}>Готов к отправке</option>
+                        <option {{if eq .Status "Отправлен" }}selected{{end}}>Отправлен</option>
+                        <option {{if eq .Status "Завершён" }}selected{{end}}>Завершён</option>
+                        <option {{if eq .Status "Отменён" }}selected{{end}}>Отменён</option>
+                    </select>
+                </label>
+                <button>Сохранить статус</button>
+            </form>
+        </section>
+        {{else}}
+        <p>Пока заказов нет.</p>
+        {{end}}
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Мои заказы — Thread & Brush</title>
+</head>
+
+<body>
+    <div class="ball ball_1"></div>
+    <div class="ball ball_2"></div>
+
+    <nav class="glass">
+        <a class="logo" href="/">Thread & Brush</a>
+        <a href="/">Каталог</a>
+        <a href="/cart">Корзина</a>
+        <a href="/orders">Мои заказы</a>
+        <span>{{.User.Login}}</span>
+        <a href="/logout">Выйти</a>
+    </nav>
+
+    <main>
+        <h1>Мои заказы</h1>
+        {{if .Created}}
+        <p class="ok">Заказ успешно создан! Его статус можно отслеживать здесь.</p>
+        {{end}}
+        {{range .Orders}}
+        <section class="order-card glass">
+
+            <div class="order-heading">
+                <div>
+                    <h2>Заказ №{{.Id}}</h2>
+                    <div class="muted">
+                        {{.CreatedAt.Format "02.01.2006, 15:04"}}</div>
+                </div>
+                <span class="status-pill">
+                    {{.Status}}</span>
+            </div>
+
+            <div class="order-items">
+                {{range .Items}}
+                <div class="order-item">
+                    {{if .Image}}
+                    <img src="{{.Image}}" alt="{{.Name}}">
+                    {{end}}
+
+                    <div class="order-item-name">{{.Name}} × {{.Quantity}}</div>
+                    <strong>{{.Sum}} ₽</strong>
+                </div>
+                {{end}}
+            </div>
+
+            <div class="order-total">Итого: {{.Total}} ₽</div>
+        </section>
+        {{else}}
+        <p>Заказов пока нет. <a href="/">Перейти в каталог</a></p>
+        {{end}}
+    </main>
+</body>
+
+</html>
