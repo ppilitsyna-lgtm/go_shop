@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="/static/favicon.png" type="image/png">
+    <title>{{.Product.Name}} — Thread & Brush</title>
+</head>
+
+<body>
+    <div class="ball ball_1"></div>
+    <div class="ball ball_2"></div>
+    <nav class="glass">
+        <a class="logo" href="/">Thread & Brush</a>
+
+        {{if .User}}
+        {{if eq .User.Role "admin"}}
+        <a href="/admin/products">Товары</a>
+        <a href="/admin/categories">Категории</a>
+        <a href="/admin/orders">Заказы</a>
+        {{else}}
+        <a href="/">Каталог</a>
+        <a href="/cart">Корзина</a>
+        <a href="/orders">Мои заказы</a>
+        {{end}}
+
+        <span>{{.User.Login}}</span>
+        <a href="/logout">Выйти</a>
+        {{else}}
+        <a href="/login">Войти</a>
+        <a href="/register">Регистрация</a>
+        {{end}}
+    </nav>
+    <main>
+        <a class="back-link" href="/">← Вернуться в каталог</a>
+        <section class="product-detail glass">
+            <div class="product-detail-image">
+                {{if .Product.Image}}<img src="{{.Product.Image}}" alt="{{.Product.Name}}">{{else}}<div class="noimg">
+                    нет фото</div>{{end}}
+            </div>
+            <div class="product-detail-info">
+                {{if .Product.CategoryName}}<div class="product-category">{{.Product.CategoryName}}</div>{{end}}
+                <h1>{{.Product.Name}}</h1>
+                <div class="price detail-price">{{.Product.Price}} ₽</div>
+                <div class="product-description">{{.Product.Description}}</div>
+                {{if .User}}
+                {{if eq .User.Role "user"}}<form method="post" action="/cart/add/{{.Product.Id}}"><button>Добавить в
+                        корзину</button></form>{{end}}
+                {{else}}
+                <a class="btn" href="/login">Войти, чтобы добавить в корзину</a>
+                {{end}}
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>
