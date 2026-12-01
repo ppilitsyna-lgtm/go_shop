@@ -33,14 +33,13 @@
     box-sizing: border-box;
 }
 
-/* ---------- Основные настройки ---------- */
-
+/*Основные настройки*/
 body {
     margin: 0;
     min-height: 100vh;
     background: #000;
     color: rgba(205, 204, 204, 0.9);
-    font-family: 'TT Travels', system-ui, sans-serif;
+    font-family: 'TT Travels', sans-serif;
     font-size: 14px;
 }
 
@@ -49,13 +48,12 @@ a {
 }
 
 h1, h2, h3 {
-    font-family: 'TT Travels Bold', system-ui, sans-serif;
+    font-family: 'TT Travels Bold', sans-serif;
     font-weight: 700;
     color: rgba(241, 241, 241, 0.95);
 }
 
-/* ---------- Светящиеся шары на фоне ---------- */
-
+/*Шары на фоне*/
 .ball {
     position: fixed;
     border-radius: 100%;
@@ -89,18 +87,15 @@ h1, h2, h3 {
         rgba(255, 255, 255, 0) 90%);
 }
 
-/* ---------- Стеклянные блоки ---------- */
-
+/*Стеклянные блоки*/
 .glass {
     background: rgba(106, 106, 106, 0.35);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 0.5px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
 }
 
-/* ---------- Меню ---------- */
-
+/*Меню*/
 nav {
     position: relative;
     z-index: 1;
@@ -124,14 +119,13 @@ nav a:hover {
 }
 
 nav .logo {
-    font-family: 'TT Travels Bold', system-ui, sans-serif;
+    font-family: 'TT Travels Bold', sans-serif;
     font-size: 22px;
     font-weight: 700;
     margin-right: auto;
 }
 
-/* ---------- Основная часть ---------- */
-
+/*Основная часть*/
 main {
     position: relative;
     z-index: 1;
@@ -140,8 +134,7 @@ main {
     padding: 0 16px;
 }
 
-/* ---------- Категории ---------- */
-
+/*Категории*/
 .cats {
     display: flex;
     gap: 8px;
@@ -159,8 +152,7 @@ main {
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* ---------- Карточки товаров ---------- */
-
+/*Карточки товаров*/
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -209,7 +201,7 @@ main {
 }
 
 .card .name {
-    font-weight: 600;
+    font-weight: 500;
     color: rgba(241, 241, 241, 0.95);
     min-height: 2.6em;
 }
@@ -220,13 +212,7 @@ main {
     color: #fff;
 }
 
-.desc {
-    color: rgba(205, 204, 204, 0.8);
-    flex: 1;
-}
-
-/* ---------- Кнопки ---------- */
-
+/*Кнопки*/
 button, .btn {
     background: rgba(255, 255, 255, 0.18);
     color: #fff;
@@ -260,8 +246,7 @@ button.red:hover {
     box-shadow: 0 0 15px rgba(217, 58, 58, 0.6);
 }
 
-/* ---------- Кнопка в карточке ---------- */
-
+/*Кнопка в карточке*/
 .card-actions {
     display: flex;
     text-align: center;
@@ -269,7 +254,6 @@ button.red:hover {
 }
 
 .card-actions form {
-    width: inline;
     margin: 0;
 }
 
@@ -277,8 +261,7 @@ button.red:hover {
     width: auto;
 }
 
-/* ---------- Формы ---------- */
-
+/*Формы*/
 .box {
     padding: 20px;
     border-radius: 15px;
@@ -289,7 +272,7 @@ button.red:hover {
 .wide {
     max-width: none;
 }
-
+/*Поля ввода*/
 input, select, textarea {
     width: 100%;
     padding: 9px;
@@ -319,15 +302,14 @@ select option {
     font-weight: 400;
 }
 
-/* ---------- Таблица ---------- */
-
+/*Таблица*/
 table {
     width: 100%;
     border-collapse: collapse;
 }
 
 th {
-    font-family: 'TT Travels Bold', system-ui, sans-serif;
+    font-family: 'TT Travels Bold', sans-serif;
     color: rgba(241, 241, 241, 0.95);
 }
 
@@ -341,8 +323,7 @@ td form {
     display: inline;
 }
 
-/* ---------- Сообщения ---------- */
-
+/*Сообщения*/
 .err {
     color: #a02f2f;
 }
@@ -352,8 +333,7 @@ td form {
     font-weight: 600;
 }
 
-/* ---------- Страница товара ---------- */
-
+/*Страница товара*/
 .back-link {
     display: inline-block;
     margin: 0 0 18px;
@@ -408,8 +388,7 @@ td form {
     font-size: 15px;
 }
 
-/* ---------- Заказы ---------- */
-
+/*Заказы*/
 .order-card {
     border-radius: 16px;
     padding: 20px;
@@ -482,8 +461,7 @@ td form {
     margin-bottom: 0;
 }
 
-/* ---------- Для маленьких экранов ---------- */
-
+/*Настройки для маленьких экранов*/
 @media (max-width: 700px) {
     .product-detail {
         grid-template-columns: 1fr;
