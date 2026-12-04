@@ -8,6 +8,10 @@ import (
 
 func (h *Handler) Cart(w http.ResponseWriter, r *http.Request) {
 	usr := h.user(r)
+	if usr.Role == "admin" {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	rows, err := h.repo.Db.QueryContext(r.Context(), `select p.id, p.name, p.description, p.price, p.image, c.qty
 		from cart c join products p on p.id = c.product_id
 		where c.user_id = $1 order by p.id`, usr.Id)
@@ -37,12 +41,15 @@ func (h *Handler) Cart(w http.ResponseWriter, r *http.Request) {
 	h.render(w, r, "cart.html", map[string]any{
 		"Items": items,
 		"Total": total,
-		"Done":  r.URL.Query().Get("done") == "1",
 	})
 }
 
 func (h *Handler) CartAdd(w http.ResponseWriter, r *http.Request) {
 	usr := h.user(r)
+	if usr.Role == "admin" {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	id, _ := strconv.Atoi(r.PathValue("id"))
 	_, err := h.repo.Db.ExecContext(r.Context(), `insert into cart (user_id, product_id, qty) values ($1, $2, 1)
 		on conflict (user_id, product_id) do update set qty = cart.qty + 1`, usr.Id, id)
@@ -55,6 +62,10 @@ func (h *Handler) CartAdd(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CartRemove(w http.ResponseWriter, r *http.Request) {
 	usr := h.user(r)
+	if usr.Role == "admin" {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	id, _ := strconv.Atoi(r.PathValue("id"))
 	_, err := h.repo.Db.ExecContext(r.Context(), "delete from cart where user_id = $1 and product_id = $2", usr.Id, id)
 	if err != nil {
@@ -66,6 +77,10 @@ func (h *Handler) CartRemove(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CartCheckout(w http.ResponseWriter, r *http.Request) {
 	usr := h.user(r)
+	if usr.Role == "admin" {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	tx, err := h.repo.Db.BeginTx(r.Context(), nil)
 	if err != nil {
 		h.fail(w, err)

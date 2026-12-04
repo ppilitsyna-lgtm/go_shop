@@ -60,7 +60,7 @@
                 </a>
 
                 <div class="card-actions">
-                    {{if eq $.User.Role "admin"}}
+                    {{if and $.User (eq $.User.Role "admin")}}
                     <button type="button" disabled>В корзину</button>
                     {{else}}
                     <form method="post" action="/cart/add/{{.Id}}">
